@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ bank.title }}{% endblock %}
+{% block content %}
+<div class="heading"><div class="eyebrow">{{ bank.category }}</div><h1>{{ bank.title }}</h1></div>
+<div class="room">
+  <aside class="card">
+    <div class="phase {% if viva %}viva{% endif %}">{% if viva %}Follow-up Viva{% else %}Scenario / Practical{% endif %}</div>
+    <h3>{% if viva %}Viva Question{% else %}Step{% endif %} {{ number }} of {{ count }}</h3>
+    <progress value="{{ number }}" max="{{ count }}" aria-label="Current question"></progress>
+    <details open><summary>Station brief</summary><p>{{ bank.scenario }}</p><h3>Instructions</h3><p>{{ bank.instructions }}</p></details>
+  </aside>
+  <section class="card conversation">
+    <div class="log" tabindex="0" aria-label="Exam transcript">{% include "examiner/transcript.html" %}</div>
+    <form method="post" id="answer">{% csrf_token %}
+      {% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
+      <input type="hidden" name="turn" value="{{ exam.assessments|length }}">
+      <textarea name="message" aria-label="Your response" rows="3" maxlength="4000" required placeholder="{% if viva %}Answer the examiner’s question…{% else %}Type your response to the scenario…{% endif %}"></textarea>
+      <div class="actions"><small>Ctrl + Enter to send</small><button>Send response →</button></div>
+    </form>
+  </section>
+</div>
+<script>
+const log = document.querySelector('.log'), form = document.querySelector('#answer');
+const box = form.elements.message, send = form.querySelector('button');
+if (matchMedia('(max-width: 760px)').matches) document.querySelector('details').open = false;
+function resetRoom() {
+  log.scrollTop = log.scrollHeight;
+  box.readOnly = send.disabled = false;
+  send.textContent = 'Send response →';
+}
+window.addEventListener('pageshow', resetRoom);
+box.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !send.disabled) form.requestSubmit();
+});
+form.addEventListener('submit', e => {
+  if (send.disabled || !box.value.trim()) { e.preventDefault(); return; }
+  box.readOnly = send.disabled = true;
+  send.textContent = 'Sending…';
+});
+</script>
+{% endblock %}

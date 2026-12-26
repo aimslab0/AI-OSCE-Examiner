@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Student portal{% endblock %}
+{% block content %}
+<div class="heading"><div class="eyebrow">Student portal</div><h1>Exam history</h1>
+<p>Enter the ID you used at check-in to review results or continue a station.</p></div>
+<form class="card filters" method="post">{% csrf_token %}
+  <div>{{ form.student_id.label_tag }}{{ form.student_id }}{{ form.student_id.errors }}</div>
+  <button>Find exams</button>
+  {% if student_id %}<button name="clear" class="link" formnovalidate>Clear lookup</button>{% endif %}
+</form>
+{% if student_id %}
+<div class="actions section-title"><h2>Results for {{ student_id }}</h2><small>Clear your lookup when using a shared device.</small></div>
+{% include "examiner/metrics.html" %}
+{% include "examiner/sessions.html" %}
+{% endif %}
+{% endblock %}

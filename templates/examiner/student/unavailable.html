@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Exam unavailable{% endblock %}
+{% block content %}
+<section class="card report">
+  <h1>Unable to resume this exam</h1>
+  <p>Some station or scoring details are missing. Ask faculty to review exam #{{ exam.pk }}. Your previous responses are still saved.</p>
+  <a class="link" href="{% url 'student_dashboard' %}">Back to exam history</a>
+</section>
+{% endblock %}

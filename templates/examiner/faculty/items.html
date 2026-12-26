@@ -1,0 +1,6 @@
+<section class="card report" data-items>
+<h2>{{ title }}</h2>{{ formset.management_form }}{{ formset.non_form_errors }}
+<div class="rows">{% for row in formset %}{% include "examiner/faculty/item.html" %}{% endfor %}</div>
+<template>{% include "examiner/faculty/item.html" with row=formset.empty_form %}</template>
+<button class="secondary" type="button">+ Add {{ label }}</button>
+</section>

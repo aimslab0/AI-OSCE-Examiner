@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Question bank{% endblock %}
+{% block content %}
+<div class="heading actions"><div><div class="eyebrow">Faculty portal</div><h1>Question bank</h1></div>
+<a class="button" href="{% url 'station_create' %}">+ New station</a></div>
+<div class="card table-wrap"><table>
+<thead><tr><th>Station</th><th>Rubric steps</th><th>Viva questions</th><th>Total marks</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>{% for item in stations %}<tr>
+<td><b>{{ item.title }}</b><small>{{ item.category }}</small></td>
+<td>{{ item.expected_steps.count }}</td><td>{{ item.viva_questions.count }}</td><td>{{ item.marks }}</td>
+<td>{% if item.is_active %}<span class="badge COMPLETED">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+<td><div class="row-actions"><a class="link" href="{% url 'station_edit' item.pk %}">Edit</a>
+<form method="post" action="{% url 'station_toggle' item.pk %}">{% csrf_token %}<button class="link">{% if item.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></div></td>
+</tr>{% empty %}<tr><td colspan="6" class="empty">Create your first station to get started.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Station editor{% endblock %}
+{% block content %}
+<div class="heading"><div class="eyebrow">Question bank</div><h1>{% if form.instance.pk %}Edit station{% else %}New station{% endif %}</h1>
+<p>Change order numbers to rearrange items. Each section is renumbered when you save.</p></div>
+<form method="post" class="editor">{% csrf_token %}
+<section class="card report"><h2>Station details</h2>{{ form.non_field_errors }}
+{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+</section>
+{% include "examiner/faculty/items.html" with formset=steps title="Rubric steps" label="rubric step" %}
+{% include "examiner/faculty/items.html" with formset=viva title="Viva questions" label="viva question" %}
+<div class="actions"><a class="link" href="{% url 'faculty_stations' %}">Cancel</a><button>Save station</button></div>
+</form>
+<script>
+document.querySelectorAll('[data-items]').forEach(section => {
+  const total = section.querySelector('[name$="-TOTAL_FORMS"]');
+  const rows = section.querySelector('.rows');
+  const template = section.querySelector('template');
+  const orders = () => Array.from(rows.querySelectorAll('[name$="-ORDER"]'));
+  orders().forEach((input, index) => { if (!input.value) input.value = index + 1; });
+  section.querySelector('button').addEventListener('click', () => {
+    const order = Math.max(0, ...orders().map(input => Number(input.value))) + 1;
+    rows.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__prefix__', total.value));
+    total.value = Number(total.value) + 1;
+    rows.lastElementChild.querySelector('[name$="-ORDER"]').value = order;
+    rows.lastElementChild.querySelector('textarea').focus();
+  });
+});
+</script>
+{% endblock %}

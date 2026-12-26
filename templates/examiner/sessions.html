@@ -1,0 +1,20 @@
+<div class="card table-wrap"><table>
+<thead><tr>{% if faculty %}<th>Student</th>{% endif %}<th>Station</th><th>Started</th><th>Status</th><th>Scenario</th><th>Viva</th><th>Total / Max</th><th>Action</th></tr></thead>
+<tbody>{% for record in sessions %}
+<tr>
+{% if faculty %}<td><b>{{ record.student_name }}</b><small>{{ record.student_id }}</small></td>{% endif %}
+<td><b>{{ record.station_snapshot.title|default:record.station.title }}</b><small>{{ record.station_snapshot.category|default:record.station.category }}</small></td>
+<td>{{ record.started_at|date:"d M Y" }}<small>{{ record.started_at|date:"H:i T" }}</small></td>
+<td><span class="badge {{ record.status }}">{{ record.get_status_display }}</span></td>
+{% if record.status == 'COMPLETED' %}<td>{{ record.scenario_score|floatformat:"-2" }}</td><td>{{ record.viva_score|floatformat:"-2" }}</td><td><b>{{ record.total_score|floatformat:"-2" }} / {{ record.max_possible_score|floatformat:"-2" }}</b></td>
+{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}
+<td>{% if faculty %}<a class="link" href="{% url 'faculty_result' record.pk %}">View transcript</a>
+{% elif record.status == 'COMPLETED' %}<a class="link" href="{% url 'exam_result' record.pk %}">View Result</a>
+{% else %}<a class="link" href="{% url 'exam_room' record.pk %}">Resume Exam</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="8" class="empty">No exam sessions found.</td></tr>{% endfor %}</tbody></table></div>
+{% if sessions.has_other_pages %}<nav class="actions section-title" aria-label="Pages">
+{% if sessions.has_previous %}<a class="link" href="{% querystring page=sessions.previous_page_number %}">← Previous</a>{% endif %}
+<span>Page {{ sessions.number }} of {{ sessions.paginator.num_pages }}</span>
+{% if sessions.has_next %}<a class="link" href="{% querystring page=sessions.next_page_number %}">Next →</a>{% endif %}
+</nav>{% endif %}

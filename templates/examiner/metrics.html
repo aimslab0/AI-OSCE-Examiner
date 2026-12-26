@@ -1,0 +1,7 @@
+<div class="metrics">
+  {% if faculty %}<section class="card">Active / total stations<strong>{{ stations.active }} / {{ stations.total }}</strong></section>{% endif %}
+  <section class="card">{% if faculty %}Total exam sessions{% else %}Total exams taken{% endif %}<strong>{{ stats.total }}</strong></section>
+  <section class="card">Completed exams<strong>{{ stats.completed }}</strong></section>
+  {% if not faculty %}<section class="card">In progress<strong>{{ stats.pending }}</strong></section>{% endif %}
+  <section class="card">Average score<strong>{% if stats.average != None %}{{ stats.average|floatformat:1 }}%{% else %}—{% endif %}</strong></section>
+</div>

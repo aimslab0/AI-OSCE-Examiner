@@ -1,0 +1,5 @@
+<div class="item">
+{% for hidden in row.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+{{ row.non_field_errors }}
+{% for field in row.visible_fields %}<div class="cell {{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+</div>

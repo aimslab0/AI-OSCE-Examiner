@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Student results{% endblock %}
+{% block content %}
+<div class="heading"><div class="eyebrow">Faculty portal</div><h1>Student results</h1></div>
+<form class="filters card" method="get">
+<div><label for="q">Student name or ID</label><input id="q" name="q" value="{{ request.GET.q }}" placeholder="Search students"></div>
+<div><label for="station">Station</label><select id="station" name="station"><option value="">All stations</option>
+{% for item in stations %}<option value="{{ item.pk }}" {% if item.pk|stringformat:"s" == request.GET.station %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+<div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>
+{% for value,label in statuses %}<option value="{{ value }}" {% if value == request.GET.status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<button>Apply filters</button><a class="link" href="{% url 'faculty_results' %}">Reset</a></form>
+{% include "examiner/sessions.html" with faculty=True %}
+{% endblock %}

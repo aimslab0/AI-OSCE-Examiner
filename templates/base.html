@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student check-in{% endblock %} | OSCE Examiner</title>
+  <script defer src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'examiner.css' %}">
+  <link rel="stylesheet" href="{% static 'portals.css' %}">
+</head>
+<body>
+<header><div class="wrap flex items-center justify-between">
+  <a class="brand" href="{% url 'student_checkin' %}"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087e77"/><path d="M5 21h8l4-10 6 18 4-8h8" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>OSCE Examiner</a>
+  <nav class="primary" aria-label="Main">
+    <a href="{% url 'student_checkin' %}" {% if request.path == '/' or request.path|slice:':6' == '/exam/' %}aria-current="page"{% endif %}>Take Exam</a>
+    <a href="{% url 'student_dashboard' %}" {% if request.path == '/student/' %}aria-current="page"{% endif %}>Student Portal</a>
+    <a href="{% url 'faculty_dashboard' %}" {% if request.path|slice:':9' == '/faculty/' %}aria-current="page"{% endif %}>Faculty Portal</a>
+  </nav>
+  {% if modes or live != None %}<span class="mode">{% if modes %}{{ modes }}{% elif live %}Live AI{% else %}Smart Mock{% endif %}</span>{% endif %}
+</div></header>
+<main class="wrap">
+{% if user.is_staff and request.path|slice:':9' == '/faculty/' %}
+<nav class="subnav card" aria-label="Faculty">
+  <a href="{% url 'faculty_dashboard' %}" {% if request.path == '/faculty/' %}aria-current="page"{% endif %}>Overview</a>
+  <a href="{% url 'faculty_stations' %}" {% if '/stations/' in request.path %}aria-current="page"{% endif %}>Question bank</a>
+  <a href="{% url 'faculty_results' %}" {% if '/results/' in request.path %}aria-current="page"{% endif %}>Results</a>
+  <form method="post" action="{% url 'faculty_logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+</nav>
+{% endif %}
+{% if fallback %}<p class="alert">OpenAI was unavailable for at least one answer. Mock scoring was used for that answer.</p>{% endif %}
+{% block content %}{% endblock %}</main>
+</body>
+</html>

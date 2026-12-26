@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Faculty overview{% endblock %}
+{% block content %}
+<div class="heading"><div class="eyebrow">Faculty portal</div><h1>Exam overview</h1></div>
+{% include "examiner/metrics.html" with faculty=True %}
+<div class="actions section-title"><h2>Recent exam sessions</h2><a class="link" href="{% url 'faculty_results' %}">View all results →</a></div>
+{% include "examiner/sessions.html" with faculty=True %}
+{% endblock %}
