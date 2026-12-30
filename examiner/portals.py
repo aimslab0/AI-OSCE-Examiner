@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from .models import ExamSession, Station
 from .portal_forms import StaffLoginForm, StationForm, StepForms, StudentLookup, VivaForms
 from .views import result_context
+from .services.ai_examiner import expire_due, finalize_if_expired
 
 
 def summary(exams):
@@ -48,6 +49,7 @@ def student_dashboard(request):
     data = {"form": form, "student_id": student_id}
     if student_id:
         exams = ExamSession.objects.filter(student_id=student_id)
+        expire_due(exams)
         data.update(stats=summary(exams), sessions=page(request, exams))
     return render(request, "examiner/student/dashboard.html", data)
 
@@ -80,6 +82,7 @@ def faculty_logout(request):
 @require_GET
 def faculty_dashboard(request):
     exams = ExamSession.objects.all()
+    expire_due(exams)
     return render(request, "examiner/faculty/dashboard.html", {
         "stats": summary(exams), "sessions": exams.select_related("station")[:10],
         "stations": Station.objects.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True))),
@@ -129,6 +132,7 @@ def station_form(request, pk=None):
 @require_GET
 def results(request):
     exams = ExamSession.objects.all()
+    expire_due(exams)
     query = request.GET.get("q", "").strip()
     station = request.GET.get("station", "")
     status = request.GET.get("status", "")
@@ -148,5 +152,6 @@ def results(request):
 @require_GET
 def result_detail(request, session_id):
     exam = get_object_or_404(ExamSession.objects.select_related("station"), pk=session_id)
+    finalize_if_expired(exam)
     return render(request, "examiner/exam_result.html", {**result_context(exam), "faculty": True})
 

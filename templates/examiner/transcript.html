@@ -1,5 +1,8 @@
 {% for msg in transcript %}
-{% ifchanged msg.phase %}<div class="divider {% if msg.phase == 'VIVA' %}viva{% endif %}">{% if msg.phase == 'VIVA' %}Follow-up Viva{% else %}Scenario / Practical{% endif %}</div>{% endifchanged %}
-<article class="bubble {{ msg.role }}"><b>{% if msg.role == 'AI' %}AI Examiner{% elif faculty %}Student{% else %}You{% endif %}</b><p>{{ msg.content }}</p></article>
-{% empty %}<p>No messages recorded yet.</p>
+{% ifchanged msg.phase %}<h3 class="record-phase" data-phase="{{ msg.phase }}">{{ msg.phase }}</h3>{% endifchanged %}
+<article class="record-line {{ msg.role }}">
+  <b>{% if msg.role == 'AI' %}AI Examiner{% else %}Student’s spoken answer{% endif %}</b>
+  <p dir="{% if exam.language == 'ur' %}rtl{% else %}auto{% endif %}">{{ msg.content }}</p>
+</article>
+{% empty %}<p class="empty-record">No messages recorded yet.</p>
 {% endfor %}

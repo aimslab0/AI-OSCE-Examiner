@@ -2,7 +2,8 @@
 {% block title %}Exam result{% endblock %}
 {% block content %}
 <div class="heading"><div class="eyebrow">{{ exam.get_status_display }} · {{ bank.category }}</div>
-<h1>{{ bank.title }}</h1><p>{{ exam.student_name }} · {{ exam.student_id }} · {{ exam.started_at|date:"d M Y, H:i T" }}</p></div>
+<h1>{{ bank.title }}</h1><p>{{ exam.salutation }} {{ exam.student_name }} · {{ exam.student_id }} · {{ exam.started_at|date:"d M Y, H:i T" }}</p>
+<p>{{ exam.get_language_display }}{% if exam.timed_out %} · Timed Out{% elif exam.status == 'COMPLETED' %} · Completed normally{% endif %}</p></div>
 {% if exam.status == 'COMPLETED' %}
 <div class="scores grid gap-4 md:grid-cols-3">
   <section class="card">Scenario score<strong>{{ exam.scenario_score|floatformat:"-2" }} / {{ scenario_max }}</strong></section>
@@ -11,7 +12,7 @@
 </div>
 <section class="card report"><h2>Overall feedback</h2>
 {% if 'Mock' in modes %}<p>Mock marks reflect keyword matches and may miss valid answers. Use them for practice only.</p>{% endif %}
-<div class="feedback">{{ exam.overall_feedback }}</div>
+<div class="feedback" lang="{{ exam.language }}" dir="{% if exam.language == 'ur' %}rtl{% else %}auto{% endif %}">{{ exam.overall_feedback }}</div>
 <details><summary>Marks by response</summary>
 {% for item in exam.assessments %}<p>{{ item.phase|title }} {{ item.index|add:1 }} · {{ item.marks }} marks · {{ item.mode }} — {{ item.note }}</p>{% endfor %}
 </details></section>
@@ -19,5 +20,5 @@
 <section class="card report">Exam in progress. Final scores and feedback will appear after the viva.</section>
 {% endif %}
 <div class="actions"><h2>Transcript</h2>{% if faculty %}<a class="link" href="{% url 'faculty_results' %}">All results →</a>{% else %}<a class="button" href="{% url 'student_checkin' %}">Start Another Exam →</a>{% endif %}</div>
-<section class="card report">{% include "examiner/transcript.html" %}</section>
+<section class="card report spoken-record" aria-label="Questions and spoken answers">{% include "examiner/transcript.html" %}</section>
 {% endblock %}

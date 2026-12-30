@@ -1,41 +1,65 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ bank.title }}{% endblock %}
 {% block content %}
-<div class="heading"><div class="eyebrow">{{ bank.category }}</div><h1>{{ bank.title }}</h1></div>
-<div class="room">
-  <aside class="card">
-    <div class="phase {% if viva %}viva{% endif %}">{% if viva %}Follow-up Viva{% else %}Scenario / Practical{% endif %}</div>
-    <h3>{% if viva %}Viva Question{% else %}Step{% endif %} {{ number }} of {{ count }}</h3>
-    <progress value="{{ number }}" max="{{ count }}" aria-label="Current question"></progress>
-    <details open><summary>Station brief</summary><p>{{ bank.scenario }}</p><h3>Instructions</h3><p>{{ bank.instructions }}</p></details>
-  </aside>
-  <section class="card conversation">
-    <div class="log" tabindex="0" aria-label="Exam transcript">{% include "examiner/transcript.html" %}</div>
-    <form method="post" id="answer">{% csrf_token %}
-      {% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
-      <input type="hidden" name="turn" value="{{ exam.assessments|length }}">
-      <textarea name="message" aria-label="Your response" rows="3" maxlength="4000" required placeholder="{% if viva %}Answer the examiner’s question…{% else %}Type your response to the scenario…{% endif %}"></textarea>
-      <div class="actions"><small>Ctrl + Enter to send</small><button>Send response →</button></div>
-    </form>
-  </section>
-</div>
-<script>
-const log = document.querySelector('.log'), form = document.querySelector('#answer');
-const box = form.elements.message, send = form.querySelector('button');
-if (matchMedia('(max-width: 760px)').matches) document.querySelector('details').open = false;
-function resetRoom() {
-  log.scrollTop = log.scrollHeight;
-  box.readOnly = send.disabled = false;
-  send.textContent = 'Send response →';
-}
-window.addEventListener('pageshow', resetRoom);
-box.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !send.disabled) form.requestSubmit();
-});
-form.addEventListener('submit', e => {
-  if (send.disabled || !box.value.trim()) { e.preventDefault(); return; }
-  box.readOnly = send.disabled = true;
-  send.textContent = 'Sending…';
-});
-</script>
+<section class="voice-room card" id="voice-room" data-language="{{ exam.language }}"
+  data-live="{{ live|yesno:'true,false' }}" data-timed="{{ exam.deadline_at|yesno:'true,false,false' }}"
+  data-greeting="{% url 'greeting_audio' exam.pk %}" data-turn-url="{% url 'voice_turn' exam.pk %}"
+  data-timeout="{% url 'exam_timeout' exam.pk %}">
+  {% csrf_token %}
+  {{ voice_state|json_script:"voice-state" }}
+  <div class="voice-bar">
+    <div class="station-name">
+      <div class="eyebrow">{{ bank.category }}</div>
+      <h1 dir="{% if exam.language == 'ur' %}rtl{% else %}auto{% endif %}">{{ bank.title }}</h1>
+      <div class="voice-tags">
+        <span class="badge">{{ exam.get_language_display }}</span>
+        <span id="phase" class="phase{% if viva %} viva{% endif %}">{% if viva %}Follow-up Viva{% else %}Scenario / Practical{% endif %}</span>
+        <span id="progress-label" dir="auto">{{ voice_state.progress_label }}</span>
+      </div>
+    </div>
+    <div id="countdown" role="timer" aria-label="Time remaining">
+      <small>Time remaining</small><strong id="clock">--:--</strong>
+    </div>
+  </div>
+  <div class="voice-columns">
+  <div class="voice-stage">
+    <div id="avatar" data-state="idle" aria-hidden="true">{% include "examiner/avatar.html" %}</div>
+    <p id="voice-status" role="status">Loading examiner…</p>
+    <div id="voice-error" role="alert" hidden></div>
+    <div class="voice-actions">
+      <button id="speak" aria-pressed="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>
+        <span>Speak</span>
+      </button>
+      <button id="replay" class="secondary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>Replay Last Prompt
+      </button>
+    </div>
+    <noscript>Enable JavaScript for the voice exam.</noscript>
+  </div>
+  <div class="exam-board">
+    <section class="board-panel scenario-panel">
+      <h2>Topic / Scenario</h2>
+      <p dir="{% if exam.language == 'ur' %}rtl{% else %}auto{% endif %}">{{ scenario_text }}</p>
+  <details class="voice-terms">
+    <summary>Terms &amp; Conditions</summary>
+    <p dir="{% if exam.language == 'ur' %}rtl{% else %}auto{% endif %}">{{ bank.terms|default:"No additional conditions." }}</p>
+  </details>
+    </section>
+    <section class="board-panel prompt-panel" aria-live="polite" aria-atomic="true">
+      <h2 id="prompt-heading">Active question</h2>
+      <p id="current-prompt" dir="{% if exam.language == 'ur' %}rtl{% else %}auto{% endif %}">{{ current_prompt_text }}</p>
+    </section>
+    <section class="board-panel record-panel">
+      <h2 id="record-heading">Questions &amp; spoken answers</h2>
+      <div id="spoken-record" class="spoken-record" role="log" aria-live="off" aria-labelledby="record-heading" tabindex="0">
+        {% include "examiner/transcript.html" %}
+      </div>
+    </section>
+  </div>
+  </div>
+</section>
+<script defer src="{% static 'avatar.js' %}"></script>
+<script defer src="{% static 'exam_voice.js' %}"></script>
 {% endblock %}

@@ -25,9 +25,29 @@
     <p>Enter your details to begin a station.</p>
     <form method="post">{% csrf_token %}{{ form.non_field_errors }}
       {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <section id="station-info" hidden aria-live="polite" class="field">
+        <strong id="duration" class="phase"></strong>
+        <h3>Exam Terms &amp; Conditions</h3>
+        <p dir="auto" id="terms" style="white-space:pre-wrap"></p>
+      </section>
       <button type="submit">Start exam <span aria-hidden="true">→</span></button>
     </form>
-    <small>{% if live %}Answers are sent to OpenAI for scoring. Use fictional patient details only.{% else %}Practice mode uses local, rule-based scoring.{% endif %}</small>
+    <small>{% if live %}Answers, voice recordings and spoken prompts are sent to OpenAI. Use fictional patient details only.{% else %}Practice mode uses local, rule-based scoring.{% endif %}</small>
   </section>
 </div>
+{{ station_details|json_script:"station-data" }}
+<script>
+const stations = JSON.parse(document.getElementById('station-data').textContent);
+const selector = document.getElementById('id_station');
+function showStation() {
+  const details = stations[selector.value];
+  document.getElementById('station-info').hidden = !details;
+  if (!details) return;
+  document.getElementById('duration').textContent = 'Time limit · ' + details.minutes + ' min';
+  document.getElementById('terms').textContent = details.terms || 'No additional conditions.';
+}
+selector.addEventListener('change', showStation);
+window.addEventListener('pageshow', showStation);
+showStation();
+</script>
 {% endblock %}

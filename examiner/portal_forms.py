@@ -20,10 +20,13 @@ class StaffLoginForm(AuthenticationForm):
 class StationForm(forms.ModelForm):
     class Meta:
         model = Station
-        fields = ("category", "title", "scenario_text", "instructions", "is_active")
+        fields = ("category", "title", "scenario_text", "instructions", "time_limit_minutes",
+                  "terms_and_conditions", "is_active")
+        labels = {"time_limit_minutes": "Time Limit (minutes)", "terms_and_conditions": "Exam Terms & Conditions"}
         widgets = {
             "scenario_text": forms.Textarea(attrs={"rows": 5}),
             "instructions": forms.Textarea(attrs={"rows": 3}),
+            "terms_and_conditions": forms.Textarea(attrs={"rows": 3}),
         }
 
 

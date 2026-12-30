@@ -5,7 +5,7 @@
 {% if faculty %}<td><b>{{ record.student_name }}</b><small>{{ record.student_id }}</small></td>{% endif %}
 <td><b>{{ record.station_snapshot.title|default:record.station.title }}</b><small>{{ record.station_snapshot.category|default:record.station.category }}</small></td>
 <td>{{ record.started_at|date:"d M Y" }}<small>{{ record.started_at|date:"H:i T" }}</small></td>
-<td><span class="badge {{ record.status }}">{{ record.get_status_display }}</span></td>
+<td><span class="badge {{ record.status }}">{% if record.timed_out %}Timed Out{% else %}{{ record.get_status_display }}{% endif %}</span>{% if faculty %}<small>{{ record.get_language_display }}</small>{% endif %}</td>
 {% if record.status == 'COMPLETED' %}<td>{{ record.scenario_score|floatformat:"-2" }}</td><td>{{ record.viva_score|floatformat:"-2" }}</td><td><b>{{ record.total_score|floatformat:"-2" }} / {{ record.max_possible_score|floatformat:"-2" }}</b></td>
 {% else %}<td>—</td><td>—</td><td>—</td>{% endif %}
 <td>{% if faculty %}<a class="link" href="{% url 'faculty_result' record.pk %}">View transcript</a>

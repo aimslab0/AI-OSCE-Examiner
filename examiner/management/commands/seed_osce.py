@@ -33,6 +33,12 @@ class Command(BaseCommand):
                 title="Breaking Bad News",
                 defaults={
                     "created_by": faculty,
+                    "time_limit_minutes": 5,
+                    "terms_and_conditions": (
+                        "Complete the station independently without outside help. Use fictional "
+                        "patient details only. Your responses are recorded for faculty review. "
+                        "When time expires, unanswered items receive zero marks."
+                    ),
                     "scenario_text": (
                         "You are seeing Ms Sara Khan, 48, in a breast clinic. She had a core "
                         "biopsy of a breast lump last week. The report confirms invasive "

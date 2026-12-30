@@ -1,9 +1,18 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Station(models.Model):
+    time_limit_minutes = models.PositiveIntegerField(
+        default=5, validators=[MinValueValidator(1)], help_text="Exam duration in minutes"
+    )
+    terms_and_conditions = models.TextField(
+        blank=True, default="", help_text="Shown to students before and during the exam"
+    )
     category = models.CharField(max_length=120)
     title = models.CharField(max_length=200)
     scenario_text = models.TextField()
@@ -58,6 +67,21 @@ class VivaQuestion(models.Model):
 
 
 class ExamSession(models.Model):
+    salutation = models.CharField(max_length=10, choices=[(s, s) for s in ("Mr.", "Ms.", "Dr.")], default="Mr.")
+    language = models.CharField(max_length=10, choices=[("en", "English"), ("ur", "Urdu")], default="en")
+    deadline_at = models.DateTimeField(null=True, blank=True)
+    timed_out = models.BooleanField(default=False)
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.deadline_at is None:
+            self.deadline_at = self.started_at + timedelta(minutes=self.station.time_limit_minutes)
+        super().save(*args, **kwargs)
+
+    def remaining_seconds(self):
+        if self.deadline_at is None:
+            return 0
+        return max(0, int((self.deadline_at - timezone.now()).total_seconds()))
+
     class Status(models.TextChoices):
         IN_SCENARIO = "IN_SCENARIO", "In scenario"
         IN_VIVA = "IN_VIVA", "In viva"
@@ -68,7 +92,7 @@ class ExamSession(models.Model):
     station = models.ForeignKey(Station, on_delete=models.PROTECT, related_name="sessions")
     status = models.CharField(max_length=12, choices=Status, default=Status.IN_SCENARIO)
     current_step_index = models.PositiveIntegerField(default=0)
-    started_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(default=timezone.now, editable=False)
     completed_at = models.DateTimeField(null=True, blank=True)
     total_score = models.DecimalField(max_digits=9, decimal_places=2, default=0)
     max_possible_score = models.DecimalField(max_digits=9, decimal_places=2, default=0)

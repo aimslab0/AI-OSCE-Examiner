@@ -6,7 +6,7 @@
 <div class="card table-wrap"><table>
 <thead><tr><th>Station</th><th>Rubric steps</th><th>Viva questions</th><th>Total marks</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody>{% for item in stations %}<tr>
-<td><b>{{ item.title }}</b><small>{{ item.category }}</small></td>
+<td><b>{{ item.title }}</b> <span class="badge">{{ item.time_limit_minutes }} min</span><small>{{ item.category }}</small></td>
 <td>{{ item.expected_steps.count }}</td><td>{{ item.viva_questions.count }}</td><td>{{ item.marks }}</td>
 <td>{% if item.is_active %}<span class="badge COMPLETED">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
 <td><div class="row-actions"><a class="link" href="{% url 'station_edit' item.pk %}">Edit</a>
